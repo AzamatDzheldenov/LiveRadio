@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meditative Sun Clock</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-time="day" data-weather="clear" data-wind="false">
+  <main class="app">
+    <section class="hud">
+      <div class="clock" id="clock">00:00:00</div>
+      <div class="status" id="status">Живой день в горах</div>
+
+      <div class="radio-box">
+        <div class="station-name" id="stationName">Drone Zone</div>
+        <button class="radio-btn" id="radioBtn">Включить радио</button>
+
+        <div class="stations">
+          <button data-station="drone">Drone</button>
+          <button data-station="groove">Groove</button>
+          <button data-station="deep">Deep</button>
+          <button data-station="beat">Beat</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="stars"></div>
+    <div class="sun"></div>
+    <div class="moon"></div>
+    <div class="cloud one"></div>
+    <div class="cloud two"></div>
+
+    <section class="mountains">
+      <div class="mountain left"></div>
+      <div class="mountain mid"></div>
+      <div class="mountain right"></div>
+    </section>
+
+    <div class="forest"></div>
+
+    <section class="house">
+      <div class="smoke"></div>
+      <div class="smoke small"></div>
+      <div class="chimney"></div>
+      <div class="roof"></div>
+
+      <div class="house-body">
+        <div class="window left"></div>
+        <div class="window right"></div>
+        <div class="balcony"></div>
+        <div class="door"></div>
+      </div>
+    </section>
+
+    <section class="hill">
+      <div class="path"></div>
+    </section>
+
+    <div class="rain"></div>
+    <div class="vignette"></div>
+
+    <div class="controls">
+      <button data-test-time="morning">Утро</button>
+      <button data-test-time="day">День</button>
+      <button data-test-time="evening">Вечер</button>
+      <button data-test-time="night">Ночь</button>
+      <button id="rainBtn">Дождь</button>
+      <button id="windBtn">Ветер</button>
+    </div>
+
+    <audio id="radio" preload="none"></audio>
+  </main>
+
+  <script src="script.js"></script>
+  <script src="radio-player.js"></script>
+</body>
+</html>

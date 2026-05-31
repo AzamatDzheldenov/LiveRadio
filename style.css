@@ -1,0 +1,559 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --sky-top: #16a7df;
+  --sky-bottom: #78d2ff;
+  --mountain-back: #167caf;
+  --mountain-front: #0e6fa3;
+  --hill: #a8d84a;
+  --hill-light: #dff26a;
+  --house: #ffb15a;
+  --roof: #ff8500;
+  --window: #d9f5ff;
+  --text: #ffffff;
+  --overlay: rgba(0, 0, 0, 0);
+}
+
+body[data-time="morning"] {
+  --sky-top: #6ecaff;
+  --sky-bottom: #f5d49d;
+  --mountain-back: #3c91b9;
+  --mountain-front: #207eaa;
+  --hill: #b7dc54;
+  --hill-light: #eeff85;
+  --house: #ffbd70;
+  --roof: #ff8a00;
+  --window: #e9fbff;
+  --overlay: rgba(255, 213, 150, 0.08);
+}
+
+body[data-time="day"] {
+  --sky-top: #04a3dd;
+  --sky-bottom: #87d9ff;
+  --mountain-back: #1c8cc0;
+  --mountain-front: #0f6fa5;
+  --hill: #a8d84a;
+  --hill-light: #eaff79;
+  --house: #ffb15a;
+  --roof: #ff8500;
+  --window: #d9f5ff;
+  --overlay: rgba(255, 255, 255, 0.02);
+}
+
+body[data-time="evening"] {
+  --sky-top: #f28b68;
+  --sky-bottom: #46366f;
+  --mountain-back: #375a8a;
+  --mountain-front: #263f70;
+  --hill: #7fae39;
+  --hill-light: #c9dd5b;
+  --house: #ff9f50;
+  --roof: #f36c00;
+  --window: #ffd678;
+  --overlay: rgba(255, 117, 66, 0.13);
+}
+
+body[data-time="night"] {
+  --sky-top: #061427;
+  --sky-bottom: #142b5d;
+  --mountain-back: #17335b;
+  --mountain-front: #0e2242;
+  --hill: #315f32;
+  --hill-light: #6d8f3a;
+  --house: #cc7f36;
+  --roof: #d76c00;
+  --window: #ffd25f;
+  --overlay: rgba(0, 0, 0, 0.22);
+}
+
+body {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  font-family: Arial, sans-serif;
+  color: var(--text);
+  background: linear-gradient(var(--sky-top), var(--sky-bottom));
+}
+
+.app {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: linear-gradient(var(--sky-top), var(--sky-bottom));
+  transition: background 2s ease;
+}
+
+.hud {
+  position: absolute;
+  z-index: 60;
+  top: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  padding: 16px 24px;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.clock {
+  font-size: clamp(34px, 7vw, 74px);
+  font-weight: 700;
+}
+
+.status {
+  margin-top: 6px;
+  font-size: 14px;
+  opacity: 0.9;
+}
+
+.radio-box {
+  margin-top: 14px;
+}
+
+.station-name {
+  margin-bottom: 8px;
+  font-size: 13px;
+  opacity: 0.9;
+}
+
+.radio-btn,
+.stations button,
+.controls button {
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  border-radius: 999px;
+  padding: 9px 14px;
+  color: white;
+  background: rgba(0, 0, 0, 0.22);
+  backdrop-filter: blur(12px);
+  cursor: pointer;
+}
+
+.stations {
+  margin-top: 10px;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.stations button.active {
+  background: rgba(255, 255, 255, 0.32);
+}
+
+.sun,
+.moon {
+  position: absolute;
+  z-index: 3;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  top: 16%;
+  left: 12%;
+  transition: opacity 1.5s ease, transform 2s ease;
+}
+
+.sun {
+  background: #ffe27a;
+  box-shadow: 0 0 70px #ffe27a;
+  animation: floatSun 8s ease-in-out infinite alternate;
+}
+
+.moon {
+  opacity: 0;
+  background: #f0f4ff;
+  box-shadow: 0 0 45px rgba(240, 244, 255, 0.7);
+  left: auto;
+  right: 14%;
+  top: 14%;
+}
+
+body[data-time="night"] .sun {
+  opacity: 0;
+}
+
+body[data-time="night"] .moon {
+  opacity: 1;
+  animation: floatSun 9s ease-in-out infinite alternate;
+}
+
+.stars {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  opacity: 0;
+  background-image:
+    radial-gradient(circle, white 1px, transparent 1px),
+    radial-gradient(circle, white 1px, transparent 1px),
+    radial-gradient(circle, white 1px, transparent 1px);
+  background-size: 120px 120px, 180px 180px, 260px 260px;
+  animation: starsMove 35s linear infinite;
+  transition: opacity 2s ease;
+}
+
+body[data-time="night"] .stars {
+  opacity: 0.75;
+}
+
+.cloud {
+  position: absolute;
+  z-index: 5;
+  width: 180px;
+  height: 44px;
+  background: rgba(255, 255, 255, 0.78);
+  border-radius: 999px;
+  animation: cloudMove 48s linear infinite;
+}
+
+.cloud::before,
+.cloud::after {
+  content: "";
+  position: absolute;
+  background: inherit;
+  border-radius: 50%;
+}
+
+.cloud::before {
+  width: 70px;
+  height: 70px;
+  left: 32px;
+  top: -34px;
+}
+
+.cloud::after {
+  width: 92px;
+  height: 92px;
+  right: 28px;
+  top: -50px;
+}
+
+.cloud.one {
+  top: 18%;
+  left: -220px;
+  animation-duration: 60s;
+}
+
+.cloud.two {
+  top: 34%;
+  left: -300px;
+  transform: scale(0.65);
+  animation-duration: 72s;
+  animation-delay: -22s;
+  opacity: 0.65;
+}
+
+body[data-wind="true"] .cloud {
+  animation-duration: 18s;
+}
+
+.mountains {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+}
+
+.mountain {
+  position: absolute;
+  bottom: 22%;
+  width: 0;
+  height: 0;
+  border-left: 260px solid transparent;
+  border-right: 260px solid transparent;
+  border-bottom: 420px solid var(--mountain-front);
+}
+
+.mountain::after {
+  content: "";
+  position: absolute;
+  left: -92px;
+  top: 120px;
+  width: 184px;
+  height: 88px;
+  background: #fff4f4;
+  clip-path: polygon(50% 0, 100% 100%, 68% 80%, 51% 100%, 30% 78%, 0 100%);
+}
+
+.mountain.left {
+  left: -120px;
+  bottom: 25%;
+  transform: scale(1.12);
+}
+
+.mountain.mid {
+  left: 24%;
+  bottom: 30%;
+  transform: scale(0.8);
+  border-bottom-color: var(--mountain-back);
+}
+
+.mountain.right {
+  right: -110px;
+  bottom: 23%;
+  transform: scale(1.2);
+}
+
+.forest {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 20%;
+  z-index: 18;
+  height: 210px;
+  background: repeating-linear-gradient(
+    105deg,
+    transparent 0 26px,
+    rgba(0, 78, 80, 0.9) 26px 42px,
+    transparent 42px 58px
+  );
+  clip-path: polygon(0 60%, 7% 34%, 11% 70%, 18% 24%, 24% 72%, 30% 38%, 38% 75%, 44% 25%, 52% 70%, 60% 36%, 68% 73%, 76% 22%, 84% 68%, 92% 35%, 100% 70%, 100% 100%, 0 100%);
+}
+
+body[data-wind="true"] .forest {
+  animation: forestWind 1.8s ease-in-out infinite alternate;
+}
+
+.hill {
+  position: absolute;
+  z-index: 20;
+  left: 50%;
+  bottom: -44%;
+  transform: translateX(-50%);
+  width: min(1000px, 125vw);
+  height: min(760px, 75vw);
+  border-radius: 50% 50% 0 0;
+  background: var(--hill);
+  overflow: hidden;
+}
+
+.path {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 120px;
+  height: 100%;
+  transform: translateX(-50%);
+  background: var(--hill-light);
+  clip-path: polygon(36% 0, 64% 0, 78% 100%, 14% 100%);
+}
+
+.house {
+  position: absolute;
+  z-index: 30;
+  left: 50%;
+  bottom: 30%;
+  width: 320px;
+  height: 210px;
+  transform: translateX(-50%);
+  transform-origin: 50% 100%;
+}
+
+.house-body {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 240px;
+  height: 138px;
+  transform: translateX(-50%);
+  border-radius: 14px 14px 5px 5px;
+  background: var(--house);
+  box-shadow: 0 16px 0 rgba(94, 45, 20, 0.35);
+}
+
+.roof {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 26px;
+  width: 286px;
+  height: 90px;
+  transform: translateX(-50%);
+  background: var(--roof);
+  clip-path: polygon(50% 0, 100% 72%, 91% 100%, 9% 100%, 0 72%);
+}
+
+.chimney {
+  position: absolute;
+  z-index: 1;
+  left: 104px;
+  top: 34px;
+  width: 18px;
+  height: 48px;
+  background: #de7b28;
+  border-radius: 4px 4px 0 0;
+}
+
+.smoke {
+  position: absolute;
+  left: 98px;
+  top: -42px;
+  width: 18px;
+  height: 90px;
+  border: 6px solid rgba(230, 250, 255, 0.55);
+  border-bottom: 0;
+  border-left: 0;
+  border-radius: 50%;
+  animation: smokeRise 4.5s ease-in-out infinite;
+}
+
+.smoke.small {
+  left: 126px;
+  top: -26px;
+  width: 12px;
+  height: 70px;
+  animation-delay: -1.6s;
+  opacity: 0.65;
+}
+
+body[data-wind="true"] .smoke {
+  transform: translateX(48px) rotate(16deg);
+}
+
+.window {
+  position: absolute;
+  width: 36px;
+  height: 54px;
+  background: var(--window);
+  border: 4px solid white;
+  border-radius: 8px;
+}
+
+.window.left {
+  left: 42px;
+  bottom: 56px;
+}
+
+.window.right {
+  right: 42px;
+  bottom: 56px;
+}
+
+body[data-time="night"] .window,
+body[data-time="evening"] .window {
+  box-shadow: 0 0 28px rgba(255, 210, 95, 0.85);
+}
+
+.door {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: 48px;
+  height: 76px;
+  background: #74c5ee;
+  border: 5px solid white;
+  border-radius: 22px 22px 0 0;
+}
+
+.balcony {
+  position: absolute;
+  left: 50%;
+  bottom: 44px;
+  transform: translateX(-50%);
+  width: 108px;
+  height: 28px;
+  border: 4px solid white;
+  border-top: 0;
+  opacity: 0.8;
+}
+
+.rain {
+  position: absolute;
+  inset: 0;
+  z-index: 45;
+  opacity: 0;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(
+    105deg,
+    rgba(255, 255, 255, 0.45) 0 2px,
+    transparent 2px 16px
+  );
+  background-size: 120px 120px;
+  animation: rainFall 0.45s linear infinite;
+  transition: opacity 1s ease;
+}
+
+body[data-weather="rain"] .rain {
+  opacity: 0.8;
+}
+
+body[data-weather="rain"] .app::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 44;
+  background: rgba(15, 35, 65, 0.28);
+  pointer-events: none;
+}
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 49;
+  pointer-events: none;
+  background: radial-gradient(circle, transparent 45%, var(--overlay) 100%);
+}
+
+.controls {
+  position: absolute;
+  z-index: 70;
+  left: 24px;
+  bottom: 24px;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+@keyframes floatSun {
+  from { transform: translateY(0); }
+  to { transform: translateY(18px); }
+}
+
+@keyframes starsMove {
+  from { background-position: 20px 30px, 80px 100px, 160px 70px; }
+  to { background-position: 220px 130px, 280px 300px, 360px 170px; }
+}
+
+@keyframes cloudMove {
+  from { translate: -260px 0; }
+  to { translate: calc(100vw + 360px) 0; }
+}
+
+@keyframes smokeRise {
+  0% { opacity: 0; transform: translateY(20px) scale(0.8); }
+  35% { opacity: 0.75; }
+  100% { opacity: 0; transform: translateY(-60px) scale(1.25); }
+}
+
+@keyframes forestWind {
+  from { transform: skewX(-1deg); }
+  to { transform: skewX(2deg); }
+}
+
+@keyframes rainFall {
+  from { background-position: 0 0; }
+  to { background-position: -80px 120px; }
+}
+
+@media (max-width: 650px) {
+  .hud {
+    top: 18px;
+    width: calc(100% - 32px);
+  }
+
+  .house {
+    transform: translateX(-50%) scale(0.76);
+    bottom: 28%;
+  }
+
+  .controls {
+    left: 12px;
+    right: 12px;
+    justify-content: center;
+  }
+}
